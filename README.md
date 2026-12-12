@@ -67,3 +67,7 @@ These negative cases were refused as expected:
 - Register with a foreign pubkey;
 - a second Revoke;
 - Register through MsgRun.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
