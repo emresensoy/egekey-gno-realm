@@ -961,7 +961,7 @@ Each refused input must report an error offset inside the input.
 - `tools/test_host.sh` runs `tx_test` over all vectors under ASan/UBSan (0 failures) and a 20 s
   structure-aware mutation run (no failures).
 - A structure-aware run (gcc, about 3.2 M executions) had no failures.
-- A coverage-guided libFuzzer run (clang 18, ASan/UBSan, 6 workers, 2 h) is in progress.
+- A coverage-guided libFuzzer run (clang 18, ASan/UBSan, 6 workers, 2 h, 2026-12-13) finished: 1.62 billion executions, coverage 1819 edges, corpus 482, 0 crashes, 0 timeouts, 0 OOMs.
 
 An independent review of the PIN, the serial protocol, the request buffer and the parser
 found no critical or high issues. Its findings and their fixes:
@@ -984,3 +984,17 @@ found no critical or high issues. Its findings and their fixes:
 
 Hardware: the fixed firmware boots on ESER, still reads the PIN record in the old format
 (`set:true, locked:true, fails:0`), and the wallet is ready.
+
+### 16.w Demo video recording (2026-12-13)
+
+Filmed on ESER with the owner pressing the buttons; terminal sessions recorded by `media/rec.py`,
+video built by `media/render.py` (media/ is not versioned).
+- Owner-approved MsgSend, wallet key, 1 GNOT to g1xhu76...km5w: tx
+  `6B5058533E73604EF9892731247FB48E74CCF10489C1666717E433864AC6286D`, block 1831556, gas 934590
+  of 1224135. Signed in 164 ms, `std.VerifySignaturePayload` OK, and the block holds the signed bytes.
+- A reject of the same transfer, unbroadcast, gave `EGEKEY_REJECTED {"reason":"rejected by user"}`.
+- An offline MsgAddPackage of `realms/egekey` (8 files, 25877 bytes) showed package hash
+  b40984bfa1896cd659c852b99eb9a0541c02dda05e5d8c202a99a0b453f88251. `sha256sum` gives the same
+  hash. The owner rejected it on the device.
+- SE050 attestation of the wallet key: `gnoverify -attest` RESULT PASS, with a new nonce.
+- The PIN entry is cut out of the video.

@@ -20,3 +20,6 @@ claude.sh
 # Python caches and bridge scratch files
 __pycache__/
 tools/*.lines
+
+# Demo video material (large, not versioned)
+media/
