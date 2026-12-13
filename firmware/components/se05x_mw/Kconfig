@@ -1,0 +1,21 @@
+menu "EgeKey secure element"
+
+choice EGEKEY_SE_VARIANT
+    prompt "Secure element variant"
+    default EGEKEY_SE_SE050C1
+    help
+        Selects the NXP middleware applet / version pair. Everything above the
+        egekey_se API is the same for both variants.
+
+    config EGEKEY_SE_SE050C1
+        bool "NXP SE050C1 (applet 3.x, ESER development board)"
+    config EGEKEY_SE_SE050E2
+        bool "NXP SE050E2 (applet 7.x, EgeKey target board)"
+endchoice
+
+config EGEKEY_SE_I2C_HZ
+    int "SE050 I2C clock (Hz)"
+    default 400000
+    range 100000 1000000
+
+endmenu

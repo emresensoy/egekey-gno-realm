@@ -1,0 +1,9 @@
+# EgeKey BT rev 0.1 production board, applied on top of sdkconfig.defaults:
+#   idf.py -B build-egekey_bt -D SDKCONFIG=build-egekey_bt/sdkconfig \
+#          -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.board.egekey_bt" build
+# ESP32-S3-MINI-1-N8: 8 MB quad flash, no PSRAM.
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+# CONFIG_SPIRAM is not set
+
+CONFIG_EGEKEY_BOARD_EGEKEY_BT=y
+CONFIG_EGEKEY_SE_SE050E2=y

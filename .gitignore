@@ -1,0 +1,22 @@
+# ESP-IDF build output and local config
+firmware/build/
+firmware/build-*/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+firmware/dependencies.lock
+# Host tool binaries
+host/gnoverify/gnoverify
+host/egekeytx/egekeytx
+# Pinned sources, fetched by tools/fetch_deps.sh
+third_party/
+# Device logs and signed transactions (kept locally, not versioned)
+logs/
+host/egekeytx/logs/
+# The public realm has its own repository
+publish/
+# Local session helper
+claude.sh
+# Python caches and bridge scratch files
+__pycache__/
+tools/*.lines

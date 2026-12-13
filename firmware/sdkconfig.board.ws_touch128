@@ -1,0 +1,14 @@
+# Waveshare ESP32-S3-Touch-LCD-1.28 watch prototype, applied on top of sdkconfig.defaults:
+#   idf.py -B build-ws_touch128 -D SDKCONFIG=build-ws_touch128/sdkconfig \
+#          -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.board.ws_touch128" build
+# ESP32-S3R2: 2 MB quad PSRAM in the package; 16 MB W25Q128 flash.
+CONFIG_SPIRAM_MODE_QUAD=y
+
+# Console on UART0 (GPIO43/44) through the on-board CH343P USB-UART bridge; the USB-C port
+# is not wired to the native USB pins.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+CONFIG_EGEKEY_BOARD_WS_TOUCH128=y
+CONFIG_EGEKEY_SE_SE050E2=y

@@ -1,0 +1,29 @@
+menu "EgeKey board"
+
+choice EGEKEY_BOARD
+    prompt "Board"
+    default EGEKEY_BOARD_ESER
+    help
+        Selects the pin map, status LED, buttons and display defaults.
+
+    config EGEKEY_BOARD_ESER
+        bool "ESER v1.0 development board"
+        help
+            ESP32-S3-WROOM-1-N16R8, SE050C1, ST7735 1.8" 128x160 TFT, WS2812 LED,
+            USER and BOOT buttons.
+
+    config EGEKEY_BOARD_EGEKEY_BT
+        bool "EgeKey BT rev 0.1 production board"
+        help
+            ESP32-S3-MINI-1-N8 (8 MB flash, no PSRAM), SE050E2, ST7735S 0.96" 160x80 TFT,
+            one LED, OK and NO buttons. Build with sdkconfig.board.egekey_bt.
+
+    config EGEKEY_BOARD_WS_TOUCH128
+        bool "Waveshare ESP32-S3-Touch-LCD-1.28 watch prototype"
+        help
+            ESP32-S3R2 (2 MB PSRAM, 16 MB flash), GC9A01A 1.28" round 240x240 LCD, CH343P
+            USB-UART console, external SE050E2 and OK/NO buttons on the SH1.0 connector.
+            Build with sdkconfig.board.ws_touch128.
+endchoice
+
+endmenu

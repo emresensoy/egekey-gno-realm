@@ -1,0 +1,57 @@
+# EgeKey production security settings: applied on top of the board file, never on its own.
+#
+#   idf.py -B build-prod -D SDKCONFIG=build-prod/sdkconfig \
+#          -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.board.egekey_bt;sdkconfig.prod" build
+#
+# WARNING: a board that boots this build burns ESP32-S3 eFuses on its first boot: Secure Boot v2
+# key digest, flash encryption key, HMAC key for NVS, JTAG and ROM download restrictions. All of
+# that is one-time and irreversible. The owner has not approved any of it (2026-12-13): this file
+# is only built, never flashed. tools/egekey_dev.py flash refuses such builds.
+
+# ---- Secure Boot v2 (RSA-3072, the scheme the ESP32-S3 supports) ----
+CONFIG_SECURE_BOOT=y
+CONFIG_SECURE_BOOT_V2_ENABLED=y
+CONFIG_SECURE_BOOT_V2_RSA_ENABLED=y
+# Binaries are signed outside the build (espsecure.py sign_data with the offline production key),
+# so no signing key lives on the build server. The bootloader and app from this build are unsigned.
+# CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES is not set
+# No JTAG, no ROM BASIC, no unused digest slots left open, no eFuse read-disable.
+# CONFIG_SECURE_BOOT_ALLOW_JTAG is not set
+# CONFIG_SECURE_BOOT_ALLOW_ROM_BASIC is not set
+# CONFIG_SECURE_BOOT_ALLOW_UNUSED_DIGEST_SLOTS is not set
+# CONFIG_SECURE_BOOT_INSECURE is not set
+
+# ---- Flash encryption (XTS-AES-256, release mode) ----
+CONFIG_SECURE_FLASH_ENC_ENABLED=y
+CONFIG_SECURE_FLASH_ENCRYPTION_AES256=y
+CONFIG_SECURE_FLASH_ENCRYPTION_MODE_RELEASE=y
+# CONFIG_SECURE_FLASH_UART_BOOTLOADER_ALLOW_ENC is not set
+# CONFIG_SECURE_FLASH_UART_BOOTLOADER_ALLOW_DEC is not set
+# CONFIG_SECURE_FLASH_UART_BOOTLOADER_ALLOW_CACHE is not set
+
+# ROM download mode: secure mode (no flash or memory reads, limited commands). Permanent disable
+# (CONFIG_SECURE_DISABLE_ROM_DL_MODE) waits until signed firmware updates exist in the app.
+CONFIG_SECURE_ENABLE_SECURE_ROM_DL_MODE=y
+
+# ---- NVS encryption: protects the UserID secret of the transaction key ----
+# Key derived by the HMAC peripheral from an eFuse key generated on the device (never leaves it).
+# Key block 5: blocks 0-2 are taken first by the flash encryption key (2 blocks) and the
+# Secure Boot digest.
+CONFIG_NVS_ENCRYPTION=y
+CONFIG_NVS_SEC_KEY_PROTECT_USING_HMAC=y
+CONFIG_NVS_SEC_HMAC_EFUSE_KEY_ID=5
+
+# ---- EgeKey ----
+# No test key, no boot self test, no "test" / "txprobe" commands (main/Kconfig.projbuild).
+# CONFIG_EGEKEY_DEV_TOOLS is not set
+
+# ---- Diagnostics ----
+# A panic reboots without printing registers (they may hold key material) to the USB console.
+CONFIG_ESP_SYSTEM_PANIC_SILENT_REBOOT=y
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# ---- Layout ----
+# The Secure Boot + flash encryption bootloader is 0x9000 bytes; move the partition table up.
+CONFIG_PARTITION_TABLE_OFFSET=0x10000

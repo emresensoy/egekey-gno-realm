@@ -1,0 +1,127 @@
+menu "EgeKey display"
+
+choice EGEKEY_TFT_CONTROLLER
+    prompt "Display controller"
+    default EGEKEY_TFT_GC9A01 if EGEKEY_BOARD_WS_TOUCH128
+    default EGEKEY_TFT_ST7735
+
+    config EGEKEY_TFT_ST7735
+        bool "ST7735 / ST7735S (132x162 controller memory)"
+
+    config EGEKEY_TFT_GC9A01
+        bool "GC9A01A (240x240 round panel)"
+endchoice
+
+config EGEKEY_TFT_WIDTH
+    int "Text area width in the chosen orientation (pixels)"
+    default 192 if EGEKEY_BOARD_WS_TOUCH128
+    default 160 if EGEKEY_BOARD_EGEKEY_BT
+    default 128
+    help
+        On the round 240x240 panel the text area is a rectangle inside the circle:
+        192x140 at offset 24/50 (corner radius 119 px < 120 px).
+
+config EGEKEY_TFT_HEIGHT
+    int "Text area height in the chosen orientation (pixels)"
+    default 140 if EGEKEY_BOARD_WS_TOUCH128
+    default 80 if EGEKEY_BOARD_EGEKEY_BT
+    default 160
+
+config EGEKEY_TFT_SCALE
+    int "Font scale (6x10 font drawn N times larger)"
+    default 2 if EGEKEY_BOARD_WS_TOUCH128
+    default 1
+    range 1 2
+    help
+        2 on the 1.28" 240x240 panel (7.4 px/mm): 12x20 px characters, 16 columns x 7 rows.
+
+config EGEKEY_TFT_SPI_HZ
+    int "Display SPI clock (Hz)"
+    default 40000000 if EGEKEY_TFT_GC9A01
+    default 16000000
+    range 1000000 80000000
+
+config EGEKEY_TFT_MADCTL
+    hex "MADCTL (orientation and colour order)"
+    default 0x08 if EGEKEY_BOARD_WS_TOUCH128
+    default 0xA8 if EGEKEY_BOARD_EGEKEY_BT
+    default 0x00
+    help
+        ST7735: 0x00 = portrait, RGB order. Verified on the ESER board.
+        0xA8 = landscape (MY | MV), BGR order: the usual setting for 0.96" 160x80 ST7735S
+        panels. Not yet checked on an EgeKey BT board. Bit 0x20 (MV) swaps rows and columns.
+        GC9A01A: 0x08 = BGR order, the Waveshare 1.28" setting (not yet checked on the board).
+
+config EGEKEY_TFT_INVERT
+    bool "Invert colours (INVON)"
+    default y if EGEKEY_BOARD_EGEKEY_BT || EGEKEY_TFT_GC9A01
+    default n
+    help
+        0.96" 160x80 and GC9A01A IPS panels need inversion; the ESER 1.8" panel does not.
+
+config EGEKEY_TFT_COL_OFFSET
+    int "Column offset in controller memory"
+    default 24 if EGEKEY_BOARD_WS_TOUCH128
+    default 1 if EGEKEY_BOARD_EGEKEY_BT
+    default 2
+    range 0 127
+    help
+        2 on the ESER board's panel (checked on the display on 2026-12-12).
+        1 is the usual value for 0.96" 160x80 panels in landscape (not yet checked).
+        24 on the round panel: centres the 192 px text area.
+
+config EGEKEY_TFT_ROW_OFFSET
+    int "Row offset in controller memory"
+    default 50 if EGEKEY_BOARD_WS_TOUCH128
+    default 26 if EGEKEY_BOARD_EGEKEY_BT
+    default 1
+    range 0 127
+    help
+        1 on the ESER board's panel (checked on the display on 2026-12-12).
+        26 is the usual value for 0.96" 160x80 panels in landscape (not yet checked).
+        50 on the round panel: centres the 140 px text area.
+
+endmenu
+
+menu "EgeKey transactions"
+
+config EGEKEY_TX_CHAINS
+    string "Chain IDs the device signs for (comma-separated)"
+    default "onyx-1"
+    help
+        A payload for any other chain is refused before it is shown.
+
+config EGEKEY_TX_MAX_FEE_UGNOT
+    int "Largest fee the device signs (ugnot)"
+    default 10000000
+
+config EGEKEY_TX_MAX_GAS
+    int "Largest gas limit the device signs"
+    default 100000000
+
+config EGEKEY_TX_APPROVE_TIMEOUT_S
+    int "Seconds before a pending approval is rejected"
+    default 180
+    range 30 600
+
+config EGEKEY_AUTOLOCK_S
+    int "Seconds without a button press before the PIN is asked again"
+    default 300
+    range 30 3600
+
+endmenu
+
+menu "EgeKey build"
+
+config EGEKEY_DEV_TOOLS
+    bool "Development tools (test key, boot self test, test and txprobe commands)"
+    default y
+    help
+        On: at boot the firmware creates (once) and uses the dedicated test key 0x45474B01 for the
+        fixed-message signing self test, prints EGEKEY_TEST, and accepts the "test" and "txprobe"
+        commands; a long press of the user button repeats the test.
+        Off (production, sdkconfig.prod): the test key is never created, read or used, and those
+        screens and commands are not in the firmware. Transaction signing is unchanged.
+
+endmenu
+
