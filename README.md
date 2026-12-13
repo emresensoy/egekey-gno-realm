@@ -7,7 +7,7 @@ A hardware wallet for Gno.land, built from scratch on an ESP32-S3 with an NXP SE
 - It signs only after you hold a physical button. There is no blind signing.
 - An on-chain registry realm, `realms/egekey`, lets a device publish its key and tie it to an owner address.
 
-Status: working prototype on the ESER development board (ESP32-S3 + SE050C1). It has signed real transactions on the Gno.land testnet (onyx-1). The realm was submitted on onyx-1 and is waiting for package approval; its mainnet path will be `gno.land/r/g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w/egekey`.
+Status: working prototype on the ESER development board (ESP32-S3 + SE050C1). It has signed real transactions on the Gno.land testnet (onyx-1). The realm was submitted on onyx-1 as `gno.land/r/g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w/egekey` (tx `AD701DB6…25E3E2`, block 1831318) and is waiting for package approval. Its mainnet path will be the same.
 
 ## What works, with evidence
 

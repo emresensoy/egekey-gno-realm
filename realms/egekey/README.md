@@ -10,7 +10,8 @@ Source: https://github.com/emresensoy/egekey-gno-realm (the realm is in `realms/
 
 | Network | Path |
 |---|---|
-| onyx-1 (testnet) | `gno.land/r/nym-emresensoy013/egekey`, submitted in tx `7C2441DE5CE7024737F812F6F54E793DA29530B6B4048BA7DB226D89348F484A` (block 1799785) |
+| onyx-1 (testnet) | `gno.land/r/g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w/egekey`, submitted in tx `AD701DB697783647C74C873C014775618690D17DC1992DE0F2BDC0631925E3E2` (block 1831318) |
+| onyx-1 (testnet, first submission) | `gno.land/r/nym-emresensoy013/egekey`, tx `7C2441DE5CE7024737F812F6F54E793DA29530B6B4048BA7DB226D89348F484A` (block 1799785) |
 | gnoland-1 (mainnet) | `gno.land/r/g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w/egekey` |
 
 ## API

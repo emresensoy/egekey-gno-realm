@@ -534,7 +534,18 @@ production steps of 11.3 are not part of it, and the firmware still signs only f
   GPAS on testnet; the second and last batch goes to builds passing by 2026-12-16 01:00 UTC.
 - The onyx GPAS checker's last pass was 2026-12-12 05:11Z, an hour before our submission; it
   does not know the package yet.
-- Deployment needs the owner's explicit approval and runs from the owner's terminal:
+- Second onyx submission at the address-based path (owner approved, 2026-12-13): every
+  package GPAS lists is address-based, and the testnet and mainnet paths should match. The owner
+  ran `gnokey maketx addpkg -pkgdir realms/egekey -pkgpath
+  gno.land/r/g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w/egekey -gas-fee 100000ugnot -gas-wanted
+  60000000 -max-deposit 5000000ugnot -chainid onyx-1 -remote https://onyx.rpc.onbloc.xyz:443`.
+  - Tx `AD701DB697783647C74C873C014775618690D17DC1992DE0F2BDC0631925E3E2`, block 1831318, gas
+    used 30 522 226, no error (checked with `/tx` on Onbloc).
+  - `vm/qpkgmeta_json`: `status "inert"`, `pending: true`, "waiting for a package approver to
+    enable it". The package is the 8 files of `realms/egekey`, including README.md and LICENSE.
+  - The GPAS page does not know it yet (last pass still 2026-12-12T05:11:28Z).
+  - The first submission (`nym-emresensoy013`) stays inert.
+- Mainnet deployment needs the owner's explicit approval and runs from the owner's terminal:
 
 ```
 gnokey maketx addpkg -pkgdir realms/egekey \
