@@ -699,6 +699,19 @@ Hardware result (second ESER board, SE050C1 applet 3.1.1, test key; log
   with only the intermediate it fails) and independently by `openssl verify`. CA certificates,
   source and fingerprints: `host/nxp-ca/README.md` (from the links in NXP AN12436 §3.11.3).
 
+Wallet key, 2026-12-13 (the ESER board now on the bridge; chip ID 040050015DBB5EA65642C10419533A1F7280,
+the same chip as above): `attest wallet <random nonce>`, log
+`logs/attest/20261213T132738Z-eser-wallet.log`. `gnoverify -attest -ca host/nxp-ca`: RESULT PASS.
+- Signature over the 144 signed bytes, nonce freshness, and the chain to NXP RootCAvE506: PASS.
+- The attested key gives `g1c0gwgdcttwqd6dlslskqmnxwjzs46k5wx7ysxc`, the wallet address that
+  signed the onyx-1 MsgSend in tx 6AF040F2...0388951.
+- Object 0x45474B03, EC key pair, origin EXTERNAL. This is expected: the key is derived from the
+  recovery phrase and imported. Policy for the UserID session 0x45474B10:
+  SIGN|VERIFY|READ|DELETE. Policy for other sessions: VERIFY|READ|DELETE. Neither has
+  IMPORT_EXPORT or WRITE.
+- `attest tx` on this board returns `ESP_ERR_NOT_FOUND` ("no key at 0x45474B02"). The tx key is
+  on the first ESER board, so this is expected.
+
 Not done yet:
 - Revocation: AN12436 §3.11.5.1 says some intermediates are revoked (crossed out in the PDF);
   the text extraction does not show strike-through, so vE206's status was not checked there,
