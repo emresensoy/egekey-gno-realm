@@ -399,7 +399,7 @@ Command: `egekeytx send -to g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w -amount 100
 
 Signed tx saved at `logs/tx/20261212T061326Z-send.json`.
 
-## 10. Phase 5 (Device Registry realm): status IMPLEMENTED, LOCAL-CHAIN TESTED, SUBMITTED to onyx-1 (INERT, awaiting approver)
+## 10. Phase 5 (Device Registry realm): status IMPLEMENTED, LOCAL-CHAIN TESTED, LIVE on onyx-1 (address path, 2026-12-13)
 
 Realm `gno.land/r/nym-emresensoy013/egekey`, source `realms/egekey/`:
 
@@ -545,6 +545,12 @@ production steps of 11.3 are not part of it, and the firmware still signs only f
     enable it". The package is the 8 files of `realms/egekey`, including README.md and LICENSE.
   - The GPAS page does not know it yet (last pass still 2026-12-12T05:11:28Z).
   - The first submission (`nym-emresensoy013`) stays inert.
+- Result (2026-12-13): the onyx GPAS stalled from 2026-12-12 05:11 UTC to 2026-12-13 18:45 UTC.
+  After it resumed it gave the address-path package the verdict `passed` at 18:49:06 UTC. Every
+  package passed after about 18:45 then stayed inert for about two hours (reported in Discord);
+  ours became `live` by 20:45 UTC. The storage deposit taken was 2.5709 GNOT
+  (92087774ugnot -> 89516874ugnot). `vm/qrender` of the realm returns the dashboard
+  ("No devices registered yet.").
 - Mainnet deployment needs the owner's explicit approval and runs from the owner's terminal:
 
 ```
@@ -998,3 +1004,9 @@ video built by `media/render.py` (media/ is not versioned).
   hash. The owner rejected it on the device.
 - SE050 attestation of the wallet key: `gnoverify -attest` RESULT PASS, with a new nonce.
 - The PIN entry is cut out of the video.
+- After the video (2026-12-14) the realm's Render text was corrected before the mainnet
+  deployment: "Secure element attestation is not implemented." became "Secure element
+  attestation is verified off chain with gnoverify, not by this realm." The package hash in the
+  video (b40984bf...) belongs to the 2026-12-13 files and to the live onyx-1 package; the
+  mainnet package hash is 6258a4ed5273911bc51832f0b2858655a8da6e7668fa496ae61bc3825aa5a232
+  (8 files, 25914 bytes). `gno test` 6/6 PASS and `gno lint` clean after the change.

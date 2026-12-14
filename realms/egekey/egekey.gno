@@ -59,7 +59,7 @@ device screen and approved with a physical button before the secure element sign
   that the public key it publishes hashes to that address.
 - **Owner consent: yes.** A device only becomes active when the owner it named accepts it.
 - **Hardware attestation: no.** Nothing on chain shows that the key is inside a secure element
-  or an EgeKey. Secure element attestation is not implemented.
+  or an EgeKey. Secure element attestation is verified off chain with gnoverify, not by this realm.
 
 Register (device), Accept (owner) and Revoke (device or owner) only accept direct user
 transactions. Each device address registers once; states move one way:
