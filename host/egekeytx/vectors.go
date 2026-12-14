@@ -437,8 +437,8 @@ func genVectors(path string, n int, seed uint64) error {
 	emit('P', p)
 	// Real packages read the way gnokey reads them (this sets the package type).
 	for _, rp := range []struct{ kind, dir, path string }{
-		{"addpkg", "../../publish/egekey-gno-realm", "gno.land/r/nym-emresensoy013/egekey"},
-		{"run", "../../publish/egekey-gno-realm/egekey.gno", ""},
+		{"addpkg", "../../realms/egekey", "gno.land/r/nym-emresensoy013/egekey"},
+		{"run", "../../realms/egekey/egekey.gno", ""},
 	} {
 		if _, err := os.Stat(rp.dir); err != nil {
 			continue
