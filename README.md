@@ -1,5 +1,7 @@
 # EgeKey
 
+[![CI](https://github.com/emresensoy/egekey-gno-realm/actions/workflows/ci.yml/badge.svg)](https://github.com/emresensoy/egekey-gno-realm/actions/workflows/ci.yml)
+
 A hardware wallet for Gno.land, built from scratch on an ESP32-S3 with an NXP SE050 secure element.
 
 - The private key is created inside the secure element, or imported into it from a 24-word recovery phrase made on the device. It is never exported.
