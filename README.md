@@ -9,7 +9,7 @@ A hardware wallet for Gno.land, built from scratch on an ESP32-S3 with an NXP SE
 - It signs only after you hold a physical button. There is no blind signing.
 - An on-chain registry realm, `realms/egekey`, lets a device publish its key and tie it to an owner address.
 
-Demo video: https://youtu.be/acN46iSnwKQ
+Demo video: https://youtu.be/4-ubvST_ZBY (first demo: https://youtu.be/acN46iSnwKQ)
 
 Status: working prototype on the ESER development board (ESP32-S3 + SE050C1). It has signed real transactions on the Gno.land testnet (onyx-1). The realm was submitted on onyx-1 as `gno.land/r/g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w/egekey` (tx `AD701DB6…25E3E2`, block 1831318) It passed the package checks (GPAS) and is live there since 2026-12-13. The same realm is live on mainnet (gnoland-1) at the same path since 2026-12-16 (tx `AA563499…446682`, block 2323858): https://gno.land/r/g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w/egekey
 
@@ -19,6 +19,7 @@ Status: working prototype on the ESER development board (ESP32-S3 + SE050C1). It
 |---|---|
 | First device-signed tx on onyx-1 (SE-generated tx key, MsgSend) | tx `8EAF6D4AF4B66341B1D536B0AE0A0F6B4B15E935CE685B35EF6E801CE67284AC`, block 1799764 |
 | 24-word wallet key in the SE signs a MsgSend | tx `6AF040F2D8FDCC0935308A68CD96E95D9043E7EE97073F9F719E9752A0388951`, block 1828367 |
+| Wallet key imported from its 24-word phrase signs a MsgSend (demo video, second ESER board) | tx `0E7482FE0C3D75BD34EE1881A8B8501087FEC6D615BEEDD5E16FFFDDEB8FEB08`, block 1904633 |
 | 24-word recovery phrase made on the device (SE TRNG XOR ESP32 RNG) | Same address as gnokey for `m/44'/118'/0'/0/0`; 70 BIP39/BIP32 vectors match gno's own code |
 | On-device parsing: MsgSend, MsgCall, MsgRun, MsgAddPackage | Each field, or for packages the file list and a package hash, is shown before approval |
 | Package hash you can check yourself | Equals `LC_ALL=C sha256sum <files sorted by name> \| sha256sum` |
