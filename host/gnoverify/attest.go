@@ -41,6 +41,7 @@ type attestRecord struct {
 	Err         string `json:"err"`
 	Variant     string `json:"variant"`
 	Applet      string `json:"applet"`
+	Key         string `json:"key"` // tx, wallet or test
 	KeyID       string `json:"key_id"`
 	AttestKeyID string `json:"attest_key_id"`
 	Address     string `json:"address"`
@@ -226,7 +227,7 @@ func verifyAttest(c *checker, rec *attestRecord, certRec *attestCert, nonce, caD
 		c.check(attrs[4] == 0x01, "object class EC key pair (0x%02X)", attrs[4])
 		c.check(attrs[5] == 0x01, "not an authentication object (indicator 0x%02X)", attrs[5])
 		origin := attrs[len(attrs)-1]
-		if id == "45474b03" {
+		if rec.Key == "wallet" || id == "45474b03" { // "key" is in logs from 2026-12-16 on
 			// The recovery-phrase wallet key is derived from the 24 words on the ESP32 and imported:
 			// the attestation proves it is held in the SE, not that it was born there.
 			c.check(origin == 0x01, "origin EXTERNAL: imported wallet key (0x%02X)", origin)

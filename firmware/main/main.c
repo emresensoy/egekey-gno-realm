@@ -101,6 +101,7 @@ typedef enum {
     EV_HDTEST,        // BIP39/BIP32 self test on public test entropy (development tools)
     EV_SEEDDEMO,      // recovery phrase onboarding dry run (development tools)
     EV_SEEDCREATE,    // recovery phrase onboarding, stored in the SE after approval
+    EV_SEEDIMPORT,    // development tools: store an existing phrase's entropy sent over USB, after approval
     EV_WALLET,
     EV_WALLETDELETE,  // development tools: remove the wallet objects after approval
     EV_PINSET,        // set or change the PIN on the device
@@ -1789,9 +1790,11 @@ static void handle_wallet_delete(void)
 
 // store = false: dry run (development tools), nothing is kept.
 // store = true: after an on-device approval, the key and the entropy go into the SE.
-static void handle_seed(bool store)
+// import != NULL (development tools, store only): the entropy of an existing phrase, received
+// over USB; no words are shown or checked, the rest (derive, approve, store, checks) is the same.
+static void handle_seed(bool store, const uint8_t *import)
 {
-    const char *tag = store ? "EGEKEY_SEEDCREATE" : "EGEKEY_SEEDDEMO";
+    const char *tag = import ? "EGEKEY_SEEDIMPORT" : store ? "EGEKEY_SEEDCREATE" : "EGEKEY_SEEDDEMO";
     if (store && (st.se_err != ESP_OK || st.wallet_state != EGEKEY_WALLET_NONE ||
                   st.tx_state == EGEKEY_TX_CONFLICT || (st.tx_state != EGEKEY_TX_NONE && !st.tx_secret))) {
         printf("%s {\"ok\":false,\"err\":\"wallet %s, tx %s: nothing changed\"}\n", tag, wallet_state_name(),
@@ -1818,7 +1821,13 @@ static void handle_seed(bool store)
     board_led(BOARD_LED_WAIT);
 
     lines_reset();
-    if (store) {
+    if (import) {
+        add_bar(DISPLAY_RED, "IMPORT WALLET");
+        add_line(FG, "24 words sent by");
+        add_line(FG, "the computer.");
+        add_line(DISPLAY_AMBER, "Not made here:");
+        add_line(DISPLAY_AMBER, "dev board only.");
+    } else if (store) {
         add_bar(DISPLAY_CYAN, "NEW WALLET");
         add_line(FG, "Write the 24");
         add_line(FG, "words on paper.");
@@ -1837,6 +1846,10 @@ static void handle_seed(bool store)
     if (in != SEED_NEXT && in != SEED_HOLD) {
         result = in == SEED_TIMEOUT ? "timeout" : "cancelled";
         goto out;
+    }
+    if (import) {
+        memcpy(ent, import, sizeof(ent));
+        goto derive;
     }
 
     // Entropy: ESP32 RNG (with the SAR ADC entropy source on) XOR the SE TRNG. No SE, no phrase.
@@ -1890,6 +1903,7 @@ static void handle_seed(bool store)
         goto out;
     }
 
+derive:
     display_clear(BG);
     display_line(0, "Deriving key...", DISPLAY_WHITE, DISPLAY_BLUE);
     if (!(gno_hd_derive(ent, "", 0, 0, priv) && gno_hd_pubkey(priv, pub65) && gno_pubkey_compress(pub65, pub33) &&
@@ -1901,7 +1915,7 @@ static void handle_seed(bool store)
 
     if (store) {
         lines_reset();
-        add_line(DISPLAY_GREEN, "3 words correct.");
+        add_line(DISPLAY_GREEN, import ? "Phrase valid." : "3 words correct.");
         add_line(FG, "Account 0:");
         add_wrapped(DISPLAY_YELLOW, addr, strlen(addr));
         add_line(FG, "New objects in SE:");
@@ -1912,7 +1926,8 @@ static void handle_seed(bool store)
         }
         add_line(DISPLAY_GREY, "Other objects are");
         add_line(DISPLAY_GREY, "not touched.");
-        printf("EGEKEY_PENDING {\"confirm\":\"seedcreate\",\"address\":\"%s\"}\n", addr);
+        printf("EGEKEY_PENDING {\"confirm\":\"%s\",\"address\":\"%s\"}\n", import ? "seedimport" : "seedcreate",
+               addr);
         fflush(stdout);
         confirm_t c = confirm("Store wallet");
         if (c != CONFIRM_APPROVED) {
@@ -2014,8 +2029,11 @@ static void handle_attest(void)
                esp_err_to_name(err));
         return;
     }
-    printf("EGEKEY_ATTEST {\"ok\":true,\"variant\":\"%s\",\"applet\":\"%u.%u.%u\",\"key_id\":\"%08" PRIx32 "\","
+    printf("EGEKEY_ATTEST {\"ok\":true,\"key\":\"%s\",\"variant\":\"%s\",\"applet\":\"%u.%u.%u\",\"key_id\":\"%08" PRIx32 "\","
            "\"attest_key_id\":\"%08" PRIx32 "\",\"address\":\"%s\",",
+           a.key_id == EGEKEY_SE_TX_KEY_ID       ? "tx"
+           : a.key_id == EGEKEY_SE_WALLET_KEY_ID ? "wallet"
+                                                 : "test",
            st.se.variant, st.se.applet[0], st.se.applet[1], st.se.applet[2], a.key_id, EGEKEY_SE_ATTEST_KEY_ID,
            a.key_id == EGEKEY_SE_TX_KEY_ID       ? st.tx_address
            : a.key_id == EGEKEY_SE_WALLET_KEY_ID ? st.wallet_address
@@ -2201,6 +2219,35 @@ static void serial_sign_end(void)
 }
 
 // "attest <tx|test> <32 hex: 16-byte nonce>"
+#if CONFIG_EGEKEY_DEV_TOOLS
+// "seedimport <64 hex>": the entropy of an existing 24-word phrase (egekeytx seedimport checks the
+// words and sends only the entropy). Never echoed or logged; the caller wipes the line.
+static uint8_t s_import_ent[GNO_BIP39_ENTROPY_LEN];
+static volatile bool s_import_pending;
+
+static void serial_seed_import(const char *hex)
+{
+    if (s_import_pending) {
+        printf("EGEKEY_BUSY\n");
+        return;
+    }
+    bool ok = strlen(hex) == 2 * sizeof(s_import_ent);
+    for (size_t i = 0; ok && i < sizeof(s_import_ent); i++) {
+        int hi = hexval(hex[2 * i]), lo = hexval(hex[2 * i + 1]);
+        ok = hi >= 0 && lo >= 0;
+        s_import_ent[i] = (uint8_t)(hi << 4 | lo);
+    }
+    if (!ok) {
+        memset(s_import_ent, 0, sizeof(s_import_ent));
+        printf("EGEKEY_SEEDIMPORT {\"ok\":false,\"err\":\"want %u hex bytes of entropy\"}\n",
+               (unsigned)sizeof(s_import_ent));
+        return;
+    }
+    s_import_pending = true;
+    send_event(EV_SEEDIMPORT, 0, 0);
+}
+#endif
+
 static void serial_attest_request(const char *args)
 {
     if (s_attest_pending) {
@@ -2330,10 +2377,17 @@ static void serial_task(void *arg)
 #endif
         } else if (strncmp(line, "attest ", 7) == 0) {
             serial_attest_request(line + 7);
+        } else if (strncmp(line, "seedimport ", 11) == 0) {
+#if CONFIG_EGEKEY_DEV_TOOLS
+            serial_seed_import(line + 11);
+#else
+            printf("EGEKEY_ERR seedimport: not in this build\n");
+#endif
+            memset(line, 0, sizeof(line));
         } else if (line[0]) {
 #if CONFIG_EGEKEY_DEV_TOOLS
             printf("EGEKEY_ERR unknown command (test, info, reboot, txinfo, txprovision, txprobe, env, "
-                   "attest <tx|test|wallet> <nonce>, hdtest, seeddemo, seedcreate, wallet, walletdelete, pin, pinset, lock, sign <hex>, signbegin <len> + signdata <hex>... + signend)\n");
+                   "attest <tx|test|wallet> <nonce>, hdtest, seeddemo, seedcreate, seedimport <hex>, wallet, walletdelete, pin, pinset, lock, sign <hex>, signbegin <len> + signdata <hex>... + signend)\n");
 #else
             printf("EGEKEY_ERR unknown command (info, reboot, txinfo, txprovision, env, attest <tx|wallet> <nonce>, "
                    "seedcreate, wallet, pin, pinset, lock, sign <hex>, signbegin <len> + signdata <hex>... + signend)\n");
@@ -2477,14 +2531,23 @@ void app_main(void)
             continue;
         case EV_SEEDDEMO:
 #if CONFIG_EGEKEY_DEV_TOOLS
-            handle_seed(false);
+            handle_seed(false, NULL);
 #endif
             break;
         case EV_SEEDCREATE:
-            handle_seed(true);
+            handle_seed(true, NULL);
             screen = SCR_TX;
             page = 0;
             break;
+#if CONFIG_EGEKEY_DEV_TOOLS
+        case EV_SEEDIMPORT:
+            handle_seed(true, s_import_ent);
+            memset(s_import_ent, 0, sizeof(s_import_ent));
+            s_import_pending = false;
+            screen = SCR_TX;
+            page = 0;
+            break;
+#endif
         case EV_WALLET:
             print_wallet();
             continue;

@@ -1023,3 +1023,33 @@ video built by `media/render.py` (media/ is not versioned).
   video (b40984bf...) belongs to the 2026-12-13 files and to the live onyx-1 package; the
   mainnet package hash is 6258a4ed5273911bc51832f0b2858655a8da6e7668fa496ae61bc3825aa5a232
   (8 files, 25914 bytes). `gno test` 6/6 PASS and `gno lint` clean after the change.
+
+## 17. Second ESER after the NVS loss (2026-12-16): NEW OBJECT IDS, NOTHING DELETED
+
+- On 2026-12-15 another project's merged-bin flash erased the NVS of the second ESER
+  (MAC b8:1f:3f:a4:56:1c). The UserID value lived only there, so 0x45474B03 (wallet), 0x45474B20
+  (seed) and the other key bound to that UserID cannot be used. By then the board also held other projects'
+  objects (0x53544C01, 0x53544C02, 0x45475051).
+- Owner decision: delete nothing, no factory reset. The four EgeKey object IDs are Kconfig
+  options (`EGEKEY_SE_TX_KEY_ID`, `EGEKEY_SE_TX_AUTH_ID`, `EGEKEY_SE_WALLET_KEY_ID`,
+  `EGEKEY_SE_SEED_ID`; defaults unchanged). This board's build sets:
+
+```
+CONFIG_EGEKEY_SE_TX_KEY_ID=0x45474B12
+CONFIG_EGEKEY_SE_TX_AUTH_ID=0x45474B11
+CONFIG_EGEKEY_SE_WALLET_KEY_ID=0x45474B13
+CONFIG_EGEKEY_SE_SEED_ID=0x45474B21
+```
+
+- Flashed from the committed code (0x0, 0x8000, 0x10000 only). The owner set a new PIN
+  and approved `txprovision`: tx address g1syqg4vz2tp4kt955eyydecmqans4p79047hazs; `attest tx`
+  RESULT PASS, origin INTERNAL.
+- The owner chose to put the deployer account g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w (a
+  phrase that already lived in gnokey) on the board for the demo video. New development-only path: `egekeytx seedimport -expect g1...` reads the words with echo off,
+  checks them and sends only the 32-byte entropy; the firmware's `seedimport` runs the
+  seedcreate store path (address and new objects on screen, button hold, store, checks). The
+  owner typed the words. Wallet ready at g1xhu76...; `attest wallet` RESULT PASS, origin
+  EXTERNAL. SE objects: 39.
+- Note: recreating 0x45474B10 with a new value would revive the old objects, because their
+  policies name the auth object ID. Development builds allow that (default-session delete on
+  the UserID); production builds do not.

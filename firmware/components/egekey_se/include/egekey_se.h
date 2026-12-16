@@ -18,6 +18,7 @@
 //    reset to factory state.
 //  - There is no software fallback: if the secure element cannot sign, signing fails.
 #pragma once
+#include "sdkconfig.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -28,9 +29,10 @@
 #define EGEKEY_SE_TEST_KEY_ID ((uint32_t)0x45474B01u)
 
 // Transaction key ("EGK" 0x02) and the UserID authentication object ("EGK" 0x10) that alone may
-// sign with it. The default session can only read the public key and verify.
-#define EGEKEY_SE_TX_KEY_ID ((uint32_t)0x45474B02u)
-#define EGEKEY_SE_TX_AUTH_ID ((uint32_t)0x45474B10u)
+// sign with it. The default session can only read the public key and verify. Both IDs come from
+// Kconfig (defaults 0x45474B02 / 0x45474B10); see EGEKEY_SE_TX_KEY_ID there for when to change them.
+#define EGEKEY_SE_TX_KEY_ID ((uint32_t)CONFIG_EGEKEY_SE_TX_KEY_ID)
+#define EGEKEY_SE_TX_AUTH_ID ((uint32_t)CONFIG_EGEKEY_SE_TX_AUTH_ID)
 #define EGEKEY_SE_USERID_LEN 16
 
 typedef struct {
@@ -116,8 +118,8 @@ esp_err_t egekey_se_random(uint8_t *out, size_t len);
 // the SE ("EGK" 0x03, origin EXTERNAL) and the 32-byte BIP39 entropy is kept in a binary object
 // ("EGK" 0x20). Both are bound to the UserID object EGEKEY_SE_TX_AUTH_ID: only its session may
 // sign with the key or read the seed; the default session may read the public key and verify.
-#define EGEKEY_SE_WALLET_KEY_ID ((uint32_t)0x45474B03u)
-#define EGEKEY_SE_SEED_ID ((uint32_t)0x45474B20u)
+#define EGEKEY_SE_WALLET_KEY_ID ((uint32_t)CONFIG_EGEKEY_SE_WALLET_KEY_ID)   // Kconfig, default 0x45474B03
+#define EGEKEY_SE_SEED_ID ((uint32_t)CONFIG_EGEKEY_SE_SEED_ID)   // Kconfig, default 0x45474B20
 #define EGEKEY_SE_SEED_LEN 32
 
 typedef enum {

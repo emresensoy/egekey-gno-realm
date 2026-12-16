@@ -13,6 +13,43 @@ choice EGEKEY_SE_VARIANT
         bool "NXP SE050E2 (applet 7.x, EgeKey target board)"
 endchoice
 
+config EGEKEY_SE_TX_KEY_ID
+    hex "Transaction key object ID"
+    default 0x45474B02
+    range 0x00000001 0x7FFEFFFF
+    help
+        Object ID of the secp256k1 transaction key. Keep the default. Change it, together with
+        EGEKEY_SE_TX_AUTH_ID, only on a development board whose UserID value was lost (its old
+        objects stay in the SE unusable, and nothing is ever deleted to reuse their IDs). Only
+        IDs the owner approved may be used. Owner approval 2026-12-16: 0x45474B12 with UserID
+        0x45474B11 on the second ESER board (MAC b8:1f:3f:a4:56:1c).
+
+config EGEKEY_SE_TX_AUTH_ID
+    hex "UserID authentication object ID"
+    default 0x45474B10
+    range 0x00000001 0x7FFEFFFF
+    help
+        Object ID of the UserID object that alone may sign with the transaction and wallet
+        keys. Keep the default; see EGEKEY_SE_TX_KEY_ID.
+
+config EGEKEY_SE_WALLET_KEY_ID
+    hex "Recovery-phrase wallet key object ID"
+    default 0x45474B03
+    range 0x00000001 0x7FFEFFFF
+    help
+        Object ID of the wallet key derived from the 24 words. Keep the default; change it
+        only together with EGEKEY_SE_SEED_ID, for the same reason and with the same owner
+        approval as EGEKEY_SE_TX_KEY_ID. Owner approval 2026-12-16: 0x45474B13 with seed
+        0x45474B21 on the second ESER board.
+
+config EGEKEY_SE_SEED_ID
+    hex "Recovery-phrase entropy (seed) object ID"
+    default 0x45474B20
+    range 0x00000001 0x7FFEFFFF
+    help
+        Object ID of the binary object that keeps the 24-word entropy. Keep the default; see
+        EGEKEY_SE_WALLET_KEY_ID.
+
 config EGEKEY_SE_I2C_HZ
     int "SE050 I2C clock (Hz)"
     default 400000

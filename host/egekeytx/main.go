@@ -17,6 +17,7 @@
 //	egekeytx sign -tx unsigned.json [-broadcast]      (e.g. from "gnokey maketx ... ")
 //	egekeytx broadcast -tx signed.json
 //	egekeytx vectors -gen file | -check file -results file   (parser tests, no device)
+//	egekeytx seedimport [-expect g1...]   (development builds: store an existing 24-word phrase)
 package main
 
 import (
@@ -53,7 +54,7 @@ var (
 
 func usage() {
 	fmt.Fprintln(os.Stderr, "egekeytx: sign Gno.land transactions on an EgeKey device. Built on Gno.land: https://gno.land")
-	fmt.Fprintln(os.Stderr, "usage: egekeytx info | send | call | addpkg | run | sign | broadcast | vectors  (-h for flags)")
+	fmt.Fprintln(os.Stderr, "usage: egekeytx info | send | call | addpkg | run | sign | broadcast | vectors | seedimport  (-h for flags)")
 	os.Exit(2)
 }
 
@@ -72,6 +73,8 @@ func main() {
 		err = cmdBroadcast(args)
 	case "vectors":
 		err = cmdVectors(args)
+	case "seedimport":
+		err = cmdSeedImport(args)
 	default:
 		usage()
 	}
