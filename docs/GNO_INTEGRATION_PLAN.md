@@ -514,7 +514,7 @@ The owner then calls `Accept` with gnokey.
 5. Deploy from the owner's key after explicit approval. Check the chain's `code_submission_policy`: under "inert" a package approver must enable the package. Verify on gnoweb and in the block.
 6. First device action: a hardware-signed `Register`, verified with egekeytx (`std.VerifySignaturePayload`) and in the block. Then the owner's `Accept`.
 
-### 11.4 Hackathon mainnet deployment of the realm (2026-12-13): PREPARED, NOT DEPLOYED
+### 11.4 Hackathon mainnet deployment of the realm: LIVE on gnoland-1 (2026-12-16)
 
 The Gnome Tavern hackathon requires the build on Gno.land mainnet (`gnoland-1`, RPC
 `https://rpc.gno.land:443`) by 2026-12-18 01:00 UTC, deployed with the key that deployed it
@@ -559,6 +559,19 @@ gnokey maketx addpkg -pkgdir realms/egekey \
   -gas-fee 100000ugnot -gas-wanted 60000000 -max-deposit 5000000ugnot \
   -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 emresensoy
 ```
+
+- Result (2026-12-16): the deployer received 50 GNOT in the second hackathon batch (seen
+  10:07 UTC). Mainnet runs gno v1.9.0; `gno lint` and `gno test` (6/6) pass with v1.9.0, and
+  the owner deployed with a gnokey built from the v1.9.0 tag (owner approved and ran it).
+  - Tx `AA5634990B1BAEA53EF960DCFC28DDA49A48499A5B826522745A742603446682`
+    (base64 `qlY0mQsbrqU++WDc/CjdpJpISZpbgmUidFp0JgNEZoI=`), block 2323858, gas used
+    30 573 648, no error (checked with `/tx` on rpc.gno.land).
+  - GPAS (mainnet, automatic mode) gave the verdict `passed` at 10:25:52 UTC. `vm/qpkgmeta_json`
+    stayed `inert` / `pending` until the package was enabled; `live` when checked at 11:27 UTC.
+  - Fee 0.1 GNOT, storage deposit 2.5709 GNOT (49900000ugnot -> 47329100ugnot).
+  - The 8 files match `realms/egekey` (package hash 6258a4ed...5a232); the four main files
+    read back with `vm/qfile` are byte-identical. `vm/qrender` returns the dashboard and
+    gnoweb answers 200 at https://gno.land/r/g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w/egekey.
 
 ## 12. Optional AHT20 sensor (2026-12-12): IMPLEMENTED, HARDWARE-VERIFIED
 

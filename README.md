@@ -11,7 +11,7 @@ A hardware wallet for Gno.land, built from scratch on an ESP32-S3 with an NXP SE
 
 Demo video: https://youtu.be/acN46iSnwKQ
 
-Status: working prototype on the ESER development board (ESP32-S3 + SE050C1). It has signed real transactions on the Gno.land testnet (onyx-1). The realm was submitted on onyx-1 as `gno.land/r/g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w/egekey` (tx `AD701DB6…25E3E2`, block 1831318) It passed the package checks (GPAS) and is live there since 2026-12-13. Its mainnet path will be the same.
+Status: working prototype on the ESER development board (ESP32-S3 + SE050C1). It has signed real transactions on the Gno.land testnet (onyx-1). The realm was submitted on onyx-1 as `gno.land/r/g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w/egekey` (tx `AD701DB6…25E3E2`, block 1831318) It passed the package checks (GPAS) and is live there since 2026-12-13. The same realm is live on mainnet (gnoland-1) at the same path since 2026-12-16 (tx `AA563499…446682`, block 2323858): https://gno.land/r/g1xhu76lewupu25yh2yqgfst5pdfjs6lvhngkm5w/egekey
 
 ## What works, with evidence
 
