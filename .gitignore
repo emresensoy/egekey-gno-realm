@@ -21,5 +21,8 @@ claude.sh
 __pycache__/
 tools/*.lines
 
+# Clean HEAD checkout for local demo builds
+demo-worktree/
+
 # Demo video material (large, not versioned)
 media/
